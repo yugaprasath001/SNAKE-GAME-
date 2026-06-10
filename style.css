@@ -1,0 +1,651 @@
+/* ==========================================================================
+   Neon Snake - Retro Modern Style Sheet
+   ========================================================================== */
+
+/* Design Variables */
+:root {
+    /* Color Palettes */
+    --bg-darker: #070913;
+    --bg-dark: #0f1123;
+    --bg-light-dark: #1b1e38;
+    
+    /* Skin Neon Colors */
+    --neon-lime: #39ff14;
+    --neon-lime-glow: rgba(57, 255, 20, 0.35);
+    
+    --neon-cyan: #00f3ff;
+    --neon-cyan-glow: rgba(0, 243, 255, 0.35);
+    
+    --neon-pink: #ff007f;
+    --neon-pink-glow: rgba(255, 0, 127, 0.35);
+    
+    --neon-orange: #ff5e00;
+    --neon-orange-glow: rgba(255, 94, 0, 0.35);
+    
+    /* Current Active Skin Colors (Defaults to Lime) */
+    --skin-color: var(--neon-lime);
+    --skin-glow: var(--neon-lime-glow);
+    
+    /* UI States */
+    --color-blue: #00a2ff;
+    --color-red: #ff3333;
+    
+    /* Typography */
+    --font-ui: 'Inter', sans-serif;
+    --font-arcade: 'Orbitron', sans-serif;
+    
+    /* Glassmorphism */
+    --glass-bg: rgba(15, 17, 35, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Reset and Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none; /* Prevents text selection during gameplay */
+}
+
+body {
+    background: radial-gradient(circle at center, #1b203e 0%, var(--bg-darker) 100%);
+    color: #f0f2f5;
+    font-family: var(--font-ui);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    padding: 20px;
+}
+
+/* Main Container Wrapper */
+.game-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+}
+
+/* Header Section */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 0 10px;
+}
+
+.logo {
+    font-family: var(--font-arcade);
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.logo-accent {
+    color: var(--skin-color);
+    text-shadow: 0 0 12px var(--skin-glow);
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* Scoreboard Design */
+.scoreboard {
+    display: flex;
+    gap: 15px;
+}
+
+.score-box {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 6px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: var(--glass-shadow);
+    min-width: 85px;
+    backdrop-filter: blur(10px);
+}
+
+.score-box.highlight {
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.score-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #8a8fa3;
+    margin-bottom: 2px;
+}
+
+.score-value {
+    font-family: var(--font-arcade);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+.score-box.highlight .score-value {
+    color: var(--skin-color);
+    text-shadow: 0 0 8px var(--skin-glow);
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* Main Canvas Container */
+.game-container {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.canvas-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--bg-dark);
+    border-radius: 16px;
+    border: 2px solid var(--skin-color);
+    box-shadow: 0 0 20px var(--skin-glow), inset 0 0 15px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    transition: border 0.3s ease, box-shadow 0.3s ease;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+}
+
+/* Overlay Screen Styles */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(7, 9, 19, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+.overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.overlay-content {
+    width: 90%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Overlay Typography */
+.neon-text {
+    font-family: var(--font-arcade);
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--skin-color);
+    text-shadow: 0 0 15px var(--skin-glow);
+    animation: textPulse 2s infinite alternate;
+}
+
+.neon-text.text-blue {
+    color: var(--color-blue);
+    text-shadow: 0 0 15px rgba(0, 162, 255, 0.6);
+}
+
+.neon-text.text-red {
+    color: var(--color-red);
+    text-shadow: 0 0 15px rgba(255, 51, 51, 0.6);
+}
+
+.overlay-sub {
+    font-size: 0.85rem;
+    color: #8a8fa3;
+    margin-top: -8px;
+}
+
+/* Settings and Configurations */
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 280px;
+}
+
+.setting-group label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #8a8fa3;
+    text-align: left;
+    padding-left: 2px;
+}
+
+/* Selectable Button Groups */
+.btn-group {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn-select {
+    flex: 1;
+    background: var(--bg-light-dark);
+    border: 1px solid var(--glass-border);
+    color: #8a8fa3;
+    padding: 8px 0;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-select:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+}
+
+.btn-select.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
+}
+
+/* Color Palette Dots */
+.color-palette {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-start;
+    padding: 4px 0;
+}
+
+.color-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s ease;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.6);
+}
+
+.color-dot:hover {
+    transform: scale(1.15);
+}
+
+.color-dot.active {
+    transform: scale(1.2);
+    border-color: #ffffff;
+}
+
+.color-dot.lime { background-color: var(--neon-lime); box-shadow: 0 0 10px var(--neon-lime-glow); }
+.color-dot.cyan { background-color: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan-glow); }
+.color-dot.pink { background-color: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink-glow); }
+.color-dot.orange { background-color: var(--neon-orange); box-shadow: 0 0 10px var(--neon-orange-glow); }
+
+/* Standard UI Buttons */
+.btn {
+    background: none;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    max-width: 220px;
+}
+
+.btn-primary {
+    background: #ffffff;
+    color: #070913;
+    padding: 12px 24px;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+    color: #ffffff;
+    padding: 12px 24px;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Neon Glow Button Variants */
+.btn-glow {
+    background: var(--skin-color);
+    color: #070913;
+    box-shadow: 0 0 15px var(--skin-glow);
+}
+.btn-glow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px var(--skin-glow);
+}
+.btn-glow:active {
+    transform: translateY(0);
+}
+
+.btn-blue {
+    background: var(--color-blue);
+    color: #070913;
+    box-shadow: 0 0 15px rgba(0, 162, 255, 0.4);
+}
+.btn-blue:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 162, 255, 0.6);
+}
+.btn-blue:active {
+    transform: translateY(0);
+}
+
+.btn-glow-red {
+    background: var(--color-red);
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+}
+.btn-glow-red:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(255, 51, 51, 0.6);
+}
+.btn-glow-red:active {
+    transform: translateY(0);
+}
+
+/* Score Display Game Over */
+.final-score-container {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 16px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.final-score-container p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #8a8fa3;
+    letter-spacing: 1px;
+}
+
+.final-score-container .text-glow {
+    font-family: var(--font-arcade);
+    color: #ffffff;
+    font-size: 1.8rem;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+.new-high-score-badge {
+    background: linear-gradient(90deg, #ff0055, #ff5e00);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    box-shadow: 0 0 10px rgba(255, 0, 85, 0.4);
+    animation: badgePulse 1s infinite alternate;
+}
+
+.game-over-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    align-items: center;
+}
+
+/* Utilities Section (Mute, Pause buttons) */
+.panel-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.utility-actions {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    padding: 0 8px;
+    gap: 12px;
+}
+
+.icon-btn {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: #8a8fa3;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: var(--glass-shadow);
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    transform: scale(1.05);
+}
+
+.icon-btn:active {
+    transform: scale(0.95);
+}
+
+.icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Mobile Controls (D-pad) */
+.dpad-container {
+    display: none; /* Hidden on desktop by default */
+    flex-direction: column;
+    align-items: center;
+    margin: 10px 0;
+    gap: 6px;
+}
+
+.dpad-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dpad-btn {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: #ffffff;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: var(--glass-shadow);
+    transition: background 0.1s, transform 0.1s, border-color 0.2s;
+    backdrop-filter: blur(10px);
+}
+
+.dpad-btn:active {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(0.95);
+    border-color: var(--skin-color);
+    color: var(--skin-color);
+    box-shadow: 0 0 10px var(--skin-glow);
+}
+
+.dpad-btn svg {
+    width: 28px;
+    height: 28px;
+}
+
+.dpad-center {
+    width: 60px;
+    height: 60px;
+    background: transparent;
+}
+
+/* Instructions Section */
+.game-instructions {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    width: 100%;
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(10px);
+}
+
+.game-instructions h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #8a8fa3;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.instructions-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inst-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+}
+
+.inst-item .key {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: var(--font-arcade);
+    font-size: 0.7rem;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+.inst-item .desc {
+    color: #8a8fa3;
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes textPulse {
+    from {
+        text-shadow: 0 0 10px var(--skin-glow);
+    }
+    to {
+        text-shadow: 0 0 20px var(--skin-glow), 0 0 30px var(--skin-glow);
+    }
+}
+
+@keyframes badgePulse {
+    from {
+        box-shadow: 0 0 6px rgba(255, 0, 85, 0.3);
+    }
+    to {
+        box-shadow: 0 0 16px rgba(255, 0, 85, 0.6);
+        transform: scale(1.05);
+    }
+}
+
+/* Responsive Media Queries */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    
+    .logo {
+        font-size: 1.5rem;
+    }
+    
+    .score-box {
+        padding: 4px 10px;
+        min-width: 70px;
+    }
+    
+    .score-value {
+        font-size: 1.1rem;
+    }
+    
+    .canvas-wrapper {
+        border-radius: 12px;
+    }
+    
+    .neon-text {
+        font-size: 1.6rem;
+    }
+}
+
+/* Touch Device Adjustments - Show D-pad */
+@media (pointer: coarse), (max-width: 768px) {
+    .dpad-container {
+        display: flex; /* Display D-pad on mobile screens */
+    }
+    
+    .game-instructions {
+        display: none; /* Hide keyboard instructions on touch devices to save screen space */
+    }
+}

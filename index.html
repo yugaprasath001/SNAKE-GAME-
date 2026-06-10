@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Snake - Retro Modern Arcade</title>
+    <!-- Google Fonts for retro arcade and clean UI look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <!-- Header: Logo and Score Display -->
+        <header class="game-header">
+            <h1 class="logo">NEON<span class="logo-accent">SNAKE</span></h1>
+            
+            <div class="scoreboard">
+                <div class="score-box">
+                    <span class="score-label">SCORE</span>
+                    <span id="currentScore" class="score-value">000</span>
+                </div>
+                <div class="score-box highlight">
+                    <span class="score-label">HIGH SCORE</span>
+                    <span id="highScore" class="score-value">000</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Area containing Canvas and overlays -->
+        <main class="game-container">
+            <div class="canvas-wrapper">
+                <!-- Canvas Board -->
+                <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+                <!-- Start Overlay Screen -->
+                <div id="startScreen" class="overlay active">
+                    <div class="overlay-content">
+                        <h2 class="neon-text">READY TO PLAY?</h2>
+                        <p class="overlay-sub">Select your settings and press Start</p>
+                        
+                        <div class="setting-group">
+                            <label>DIFFICULTY</label>
+                            <div class="btn-group" id="difficultyGroup">
+                                <button class="btn-select active" data-difficulty="easy">EASY</button>
+                                <button class="btn-select" data-difficulty="medium">MEDIUM</button>
+                                <button class="btn-select" data-difficulty="hard">HARD</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label>SNAKE SKIN</label>
+                            <div class="color-palette" id="skinGroup">
+                                <button class="color-dot lime active" data-skin="lime" title="Cyber Lime"></button>
+                                <button class="color-dot cyan" data-skin="cyan" title="Electric Cyan"></button>
+                                <button class="color-dot pink" data-skin="pink" title="Neon Pink"></button>
+                                <button class="color-dot orange" data-skin="orange" title="Laser Orange"></button>
+                            </div>
+                        </div>
+
+                        <button id="startButton" class="btn btn-primary btn-glow">START GAME</button>
+                    </div>
+                </div>
+
+                <!-- Pause Overlay Screen -->
+                <div id="pauseScreen" class="overlay">
+                    <div class="overlay-content">
+                        <h2 class="neon-text text-blue">PAUSED</h2>
+                        <p class="overlay-sub">Take a breath, snake commander</p>
+                        <button id="resumeButton" class="btn btn-primary btn-blue">RESUME</button>
+                    </div>
+                </div>
+
+                <!-- Game Over Overlay Screen -->
+                <div id="gameOverScreen" class="overlay">
+                    <div class="overlay-content">
+                        <h2 class="neon-text text-red">GAME OVER</h2>
+                        
+                        <div class="final-score-container">
+                            <p>FINAL SCORE: <span id="finalScoreVal" class="text-glow">0</span></p>
+                            <div id="newHighScoreAlert" class="new-high-score-badge hidden">NEW HIGH SCORE!</div>
+                        </div>
+
+                        <div class="game-over-buttons">
+                            <button id="restartButton" class="btn btn-primary btn-glow-red">PLAY AGAIN</button>
+                            <button id="menuButton" class="btn btn-secondary">MAIN MENU</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Quick controls: sound and mobile controller -->
+        <div class="panel-section">
+            <!-- Utility Actions -->
+            <div class="utility-actions">
+                <button id="muteButton" class="icon-btn" title="Toggle Sound">
+                    <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.063.922-2.063 2.063v4.874c0 1.141.922 2.063 2.063 2.063h1.932l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM17.78 9.03a.75.75 0 10-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 001.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 101.06-1.06L20.56 12l1.72-1.72a.75.75 0 00-1.06-1.06l-1.72 1.72-1.72-1.72z" />
+                    </svg>
+                    <svg id="soundMutedIcon" class="hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.063.922-2.063 2.063v4.874c0 1.141.922 2.063 2.063 2.063h1.932l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM18.563 12c0-2.183-1.374-4.05-3.313-4.785a.75.75 0 10-.5 1.416 3.5 3.5 0 010 6.738.75.75 0 10.5 1.416c1.939-.735 3.313-2.602 3.313-4.785zm3 0c0-3.606-2.28-6.68-5.498-7.857a.75.75 0 00-.51 1.41 6.75 6.75 0 010 12.894.75.75 0 00.51 1.41c3.218-1.177 5.498-4.251 5.498-7.857z" />
+                    </svg>
+                </button>
+                <button id="pauseButton" class="icon-btn hidden" title="Pause Game (Esc)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M6.75 5.25a.75.75 0 01.75-.75H9a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H7.5a.75.75 0 01-.75-.75V5.25zm7.5 0A.75.75 0 0115 4.5h1.5a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H15a.75.75 0 01-.75-.75V5.25z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Touch Controller D-pad (hidden on desktop) -->
+            <div id="mobileControls" class="dpad-container">
+                <button class="dpad-btn up" id="touchUp">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M11.47 7.72a.75.75 0 011.06 0l7.5 7.5a.75.75 0 11-1.06 1.06L12 9.31l-6.97 6.97a.75.75 0 01-1.06-1.06l7.5-7.5z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                <div class="dpad-row">
+                    <button class="dpad-btn left" id="touchLeft">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.72 12.53a.75.75 0 010-1.06l7.5-7.5a.75.75 0 111.06 1.06L9.31 12l6.97 6.97a.75.75 0 11-1.06 1.06l-7.5-7.5z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <div class="dpad-center"></div>
+                    <button class="dpad-btn right" id="touchRight">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path fill-rule="evenodd" d="M16.28 11.47a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 01-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 011.06-1.06l7.5 7.5z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+                <button class="dpad-btn down" id="touchDown">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M12.53 16.28a.75.75 0 01-1.06 0l-7.5-7.5a.75.75 0 011.06-1.06L12 14.69l6.97-6.97a.75.75 0 111.06 1.06l-7.5 7.5z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Footer: Instructions -->
+            <footer class="game-instructions">
+                <h3>INSTRUCTIONS</h3>
+                <div class="instructions-grid">
+                    <div class="inst-item">
+                        <span class="key">▲ ▼ ◀ ▶</span> or <span class="key">W A S D</span>
+                        <span class="desc">Move Snake</span>
+                    </div>
+                    <div class="inst-item">
+                        <span class="key">SPACE</span> / <span class="key">ESC</span>
+                        <span class="desc">Pause Game</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
